@@ -41,10 +41,11 @@ class FilePane(ttk.Frame):
         self.tree.bind("<Double-Button-1>", self._enter_item)
         self.tree.bind("<Button-3>", self._context_menu)
         # basic DnD: start drag on left button, drop on release over another tree
-        self.tree.bind("<ButtonPress-1>", self._start_drag)
+        self.tree.bind("<ButtonPress-1>", self._on_left_button_press)
         self.tree.bind("<B1-Motion>", self._during_drag)
         self.tree.bind("<ButtonRelease-1>", self._end_drag)
 
+        self.drag_selection = None
         self.drag_label = None
         self.dragging = False
         self.drag_data = None  # (paths, is_dir_flags)
@@ -67,6 +68,10 @@ class FilePane(ttk.Frame):
         self.open_folder_icon = '📂'
         self.folder_icon = '📁'
         self.file_icon = '📄'
+    
+    def _on_left_button_press(self, event):
+        # self.after_idle(lambda: self._start_drag(event))
+        self.after(10, self._start_drag, event)
 
     def _set_status(self, msg: str):
         self.status_var.set(msg)
@@ -228,9 +233,17 @@ class FilePane(ttk.Frame):
         if not row:
             self.dragging = False
             return
-        if row not in self.tree.selection():
-            self.tree.selection_set(row)
-        items = self.tree.selection()
+        # Support multi-select drag
+        if len(self.tree.selection()) > 1:
+            self.drag_selection = self.tree.selection()
+
+        if self.drag_selection and len(self.drag_selection) > 1 and row in self.drag_selection:
+            items = self.drag_selection
+        else:
+            items = self.tree.selection()
+        if not items:
+            self.dragging = False
+            return
         paths, isdirs = [], []
         for iid in items:
             name = self.tree.item(iid, "tags")[0]
@@ -245,14 +258,13 @@ class FilePane(ttk.Frame):
         self.dragging = True
         self.drag_data = (paths, isdirs)
         # Visual drag label
-        if self.drag_label is None:
-            self.drag_label = tk.Label(self, text=f"Dragging {len(paths)} item(s)", relief="solid")
-        self.drag_label.place(x=event.x, y=event.y)
+        self.drag_label = tk.Label(self.winfo_toplevel(), text=f"Dragging {len(paths)} item(s)", relief="solid")
+        self.drag_label.place(x=event.x_root - self.winfo_toplevel().winfo_rootx(), y=event.y_root - self.winfo_toplevel().winfo_rooty())
 
     def _during_drag(self, event):
         if self.dragging and self.drag_label is not None:
             try:
-                self.drag_label.place(x=event.x_root - self.winfo_rootx(), y=event.y_root - self.winfo_rooty())
+                self.drag_label.place(x=event.x_root - self.winfo_toplevel().winfo_rootx(), y=event.y_root - self.winfo_toplevel().winfo_rooty())
             except Exception:
                 pass
 
