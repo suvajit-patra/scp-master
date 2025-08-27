@@ -32,10 +32,10 @@ class FilePane(ttk.Frame):
         ttk.Button(top, text="➡️", command=self._go_to_path).pack(side="left")
         ttk.Button(top, text="⬆️", command=self._go_up).pack(side="left")
 
-        self.tree = ttk.Treeview(self, columns=("name", "size"), show="headings", selectmode="extended")
-        self.tree.heading("name", text="Name", anchor="w")
+        self.tree = ttk.Treeview(self, columns=("size"), show="tree headings", selectmode="extended")
+        self.tree.heading("#0", text="Name", anchor="w")
         self.tree.heading("size", text="Size", anchor="e")
-        self.tree.column("name", width=260, anchor="w")
+        self.tree.column("#0", width=260, anchor="w")
         self.tree.column("size", width=80, anchor="e")
         self.tree.pack(fill="both", expand=True)
         self.tree.bind("<Double-Button-1>", self._enter_item)
@@ -83,14 +83,9 @@ class FilePane(ttk.Frame):
         self._load_dir()
 
     def _close_pane(self, pane):
-        if pane in self.panes:  # self.panes is a list storing all open panes
-            # Remove pane from list
+        if pane in self.panes:
             self.panes.remove(pane)
-            
-            # Destroy the pane widget
             pane.destroy()
-
-            # Optionally, update layout (if using a container like PanedWindow)
             if hasattr(self, "right_container") and self.right_container:
                 self.right_container.update_idletasks()
 
@@ -98,7 +93,7 @@ class FilePane(ttk.Frame):
         sel = self.tree.selection()
         if not sel:
             return
-        name = self.tree.item(sel[0], "values")[0]
+        name = self.tree.item(sel[0], "tags")[0]
         if name == '..':
             self._go_up()
             return
@@ -162,7 +157,7 @@ class FilePane(ttk.Frame):
             return
         paths, isdirs = [], []
         for iid in items:
-            name = self.tree.item(iid, "values")[0]
+            name = self.tree.item(iid, "tags")[0]
             path = self.session.join(self.current_path, name)
             paths.append(path)
             isdirs.append(self.session.is_dir(path))
@@ -212,7 +207,7 @@ class FilePane(ttk.Frame):
             self.tree.insert(
                 "", "end",
                 text=f"{self.open_folder_icon} ..",
-                values=("..", ""),
+                values=(""),
                 tags=("parent",)
             )
 
@@ -223,7 +218,8 @@ class FilePane(ttk.Frame):
             self.tree.insert(
                 "", "end",
                 text=f"{icon} {name}",
-                values=(name, size_str)
+                values=(size_str),
+                tags=(name,)
             )
 
     # --- rudimentary DnD implementation ---
@@ -237,7 +233,7 @@ class FilePane(ttk.Frame):
         items = self.tree.selection()
         paths, isdirs = [], []
         for iid in items:
-            name = self.tree.item(iid, "values")[0]
+            name = self.tree.item(iid, "tags")[0]
             if name == "..":
                 continue
             path = self.session.join(self.current_path, name)
