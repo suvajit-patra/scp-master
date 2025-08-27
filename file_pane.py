@@ -4,7 +4,7 @@ from typing import List
 import tkinter as tk
 import ttkbootstrap as ttk
 from tkinter import messagebox, simpledialog
-from sshsession import SshSftpSession
+from ssh_session import SshSftpSession
 from clipboard import Clipboard
 from file_transfer_utils import copy_file_or_dir
 from constants import APP_TITLE

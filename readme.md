@@ -28,11 +28,13 @@ Security note:
 
 ```
 scp_master/
-│── main.py            # Entry point
-│── app.py             # Main application window
-│── config.py          # Config load/save (theme, settings)
-│── settings.py        # Settings (theme selection)
-│── filepane.py        # File manager pane (local/remote)
-│── session.py         # SSH/SFTP session handling
-│── clipboard.py       # Copy/paste functionality across panes
+│── main.py                 # Entry point
+│── app.py                  # Main application window
+│── config.py               # Config load/save (theme, settings)
+│── constants.py            # Constants like app name, cofig locations, etc.
+│── utils.py                # Add server, Settings (theme selection) dialog boxes
+│── file_pane.py            # File manager pane (local/remote)
+│── ssh_session.py          # SSH/SFTP session handling
+│── file_transfer_utils.py  # Functions for file transfer over network
+│── clipboard.py            # Copy/paste functionality across panes
 ```

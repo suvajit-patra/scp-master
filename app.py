@@ -5,7 +5,7 @@ from typing import List
 from configs import ServerConfig, SettingsConfig, save_server_configs, load_server_configs, load_settings_config
 from file_pane import FilePane
 from clipboard import Clipboard
-from sshsession import SshSftpSession
+from ssh_session import SshSftpSession
 from utils import AddServerDialog, Settings
 from constants import APP_TITLE, DEFAULT_THEME
 

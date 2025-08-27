@@ -1,6 +1,6 @@
 import os, shlex, tempfile
 from pathlib import Path
-from sshsession import SshSftpSession
+from ssh_session import SshSftpSession
 
 def copy_file_or_dir(src: SshSftpSession, dst: SshSftpSession, src_path: str, dst_path: str, prefer_scp=True):
     """
